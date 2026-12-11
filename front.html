@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Patient Registration</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg: #f0fdfa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --valid: #16a34a;
+      --valid-bg: #dcfce7;
+      --invalid: #dc2626;
+      --invalid-bg: #fee2e2;
+      --shadow: 0 10px 25px rgba(15, 118, 110, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e0f2fe 0%, var(--bg) 50%, #f8fafc 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #0e7490);
+      color: #fff;
+      padding: 24px 30px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .badge-count {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      color: var(--primary-dark);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .required {
+      color: var(--invalid);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+      transition: all 0.2s ease;
+      background: #fff;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    /* Live Mobile Validation Styling */
+    .phone-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .phone-wrapper input {
+      padding-right: 92px;
+    }
+
+    .status-pill {
+      position: absolute;
+      right: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      display: none;
+    }
+
+    .status-pill.valid {
+      display: inline-block;
+      background: var(--valid-bg);
+      color: var(--valid);
+      border: 1px solid #86efac;
+    }
+
+    .status-pill.invalid {
+      display: inline-block;
+      background: var(--invalid-bg);
+      color: var(--invalid);
+      border: 1px solid #fca5a5;
+    }
+
+    input.input-valid {
+      border-color: var(--valid);
+      background-color: #f0fdf4;
+    }
+
+    input.input-invalid {
+      border-color: var(--invalid);
+      background-color: #fef2f2;
+    }
+
+    .validation-msg {
+      font-size: 0.8rem;
+      margin-top: 5px;
+      min-height: 18px;
+      font-weight: 500;
+    }
+
+    .validation-msg.valid {
+      color: var(--valid);
+    }
+
+    .validation-msg.invalid {
+      color: var(--invalid);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: var(--invalid);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-delete:hover {
+      background: #fecaca;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .table-header h2 {
+      margin-bottom: 0;
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .search-box {
+      max-width: 240px;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      text-align: left;
+      padding: 12px 10px;
+      font-weight: 700;
+      border-bottom: 2px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .id-tag {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      font-size: 0.92rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(15px);
+      transition: all 0.25s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Hospital Patient Registration</h1>
+        <p>Collect patient personal details, age, and verified contact information</p>
+      </div>
+      <div class="badge-count" id="totalCount">Total Patients: 0</div>
+    </header>
+
+    <div class="grid">
+      <!-- Registration Form -->
+      <section class="card">
+        <h2>New Patient Form</h2>
+        <form id="patientForm" novalidate>
+          <div class="form-group">
+            <label for="fullName">Full Name <span class="required">*</span></label>
+            <input type="text" id="fullName" placeholder="e.g., Aarav Sharma" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="age">Age <span class="required">*</span></label>
+              <input type="number" id="age" min="0" max="130" placeholder="e.g., 32" required />
+            </div>
+
+            <div class="form-group">
+              <label for="gender">Gender <span class="required">*</span></label>
+              <select id="gender" required>
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="bloodGroup">Blood Group</label>
+            <select id="bloodGroup">
+              <option value="Not Specified">Select Blood Group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+
+          <!-- Mobile Number with Live Valid / Invalid Indicator -->
+          <div class="form-group">
+            <label for="mobile">Mobile Number <span class="required">*</span></label>
+            <div class="phone-wrapper">
+              <input type="tel" id="mobile" placeholder="Enter 10-digit mobile number" maxlength="15" required />
+              <span id="mobileBadge" class="status-pill"></span>
+            </div>
+            <div id="mobileMsg" class="validation-msg"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="patient@example.com" />
+          </div>
+
+          <div class="form-group">
+            <label for="address">Residential Address <span class="required">*</span></label>
+            <textarea id="address" placeholder="Street, City, State, PIN Code" required></textarea>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn-primary">Register Patient</button>
+            <button type="button" class="btn-secondary" id="clearBtn">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Registered Patients List -->
+      <section class="card">
+        <div class="table-header">
+          <h2>Registered Patients</h2>
+          <input type="text" id="searchInput" class="search-box" placeholder="Search by name, ID, or phone..." />
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient ID</th>
+                <th>Name</th>
+                <th>Age / Gender</th>
+                <th>Blood</th>
+                <th>Mobile</th>
+                <th>Address</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="patientTableBody">
+              <tr id="emptyRow">
+                <td colspan="7" class="empty-state">
+                  No patients registered yet. Fill out the form to add a patient.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const form = document.getElementById("patientForm");
+    const mobileInput = document.getElementById("mobile");
+    const mobileBadge = document.getElementById("mobileBadge");
+    const mobileMsg = document.getElementById("mobileMsg");
+    const clearBtn = document.getElementById("clearBtn");
+    const searchInput = document.getElementById("searchInput");
+    const tableBody = document.getElementById("patientTableBody");
+    const totalCount = document.getElementById("totalCount");
+    const toast = document.getElementById("toast");
+
+    let patients = [];
+    let nextId = 1001;
+
+    // Validate mobile number: accepts 10 digits or +91 followed by 10 digits
+    function checkMobileValidity(value) {
+      const cleaned = value.replace(/[\s-]/g, "");
+      const pattern = /^(\+91)?[6-9]\d{9}$/;
+      return pattern.test(cleaned);
+    }
+
+    function updateMobileUI() {
+      const val = mobileInput.value.trim();
+
+      if (val === "") {
+        mobileInput.classList.remove("input-valid", "input-invalid");
+        mobileBadge.className = "status-pill";
+        mobileBadge.textContent = "";
+        mobileMsg.textContent = "";
+        mobileMsg.className = "validation-msg";
+        return false;
+      }
+
+      if (checkMobileValidity(val)) {
+        mobileInput.classList.remove("input-invalid");
+        mobileInput.classList.add("input-valid");
+        mobileBadge.className = "status-pill valid";
+        mobileBadge.textContent = "Valid";
+        mobileMsg.textContent = "Valid mobile number.";
+        mobileMsg.className = "validation-msg valid";
+        return true;
+      } else {
+        mobileInput.classList.remove("input-valid");
+        mobileInput.classList.add("input-invalid");
+        mobileBadge.className = "status-pill invalid";
+        mobileBadge.textContent = "Invalid";
+        mobileMsg.textContent = "Invalid mobile number (enter a valid 10-digit number starting with 6-9).";
+        mobileMsg.className = "validation-msg invalid";
+        return false;
+      }
+    }
+
+    mobileInput.addEventListener("input", updateMobileUI);
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function renderTable(filter = "") {
+      const query = filter.toLowerCase();
+      const filtered = patients.filter(
+        (p) =>
+          p.id.toLowerCase().includes(query) ||
+          p.name.toLowerCase().includes(query) ||
+          p.mobile.toLowerCase().includes(query)
+      );
+
+      totalCount.textContent = `Total Patients: ${patients.length}`;
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="empty-state">
+              ${patients.length === 0
+            ? "No patients registered yet. Fill out the form to add a patient."
+            : "No matching patient records found."}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tableBody.innerHTML = filtered
+        .map(
+          (p) => `
+          <tr>
+            <td><span class="id-tag">${p.id}</span></td>
+            <td>
+              <strong>${escapeHTML(p.name)}</strong><br />
+              <small style="color:#64748b;">${escapeHTML(p.email || "No email")}</small>
+            </td>
+            <td>${p.age} yrs / ${p.gender}</td>
+            <td>${p.bloodGroup}</td>
+            <td>${escapeHTML(p.mobile)}</td>
+            <td>${escapeHTML(p.address)}</td>
+            <td>
+              <button class="btn-delete" onclick="deletePatient('${p.id}')">Remove</button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    window.deletePatient = function (id) {
+      patients = patients.filter((p) => p.id !== id);
+      renderTable(searchInput.value);
+      showToast(`Removed patient ${id}`);
+    };
+
+    function resetForm() {
+      form.reset();
+      updateMobileUI();
+    }
+
+    clearBtn.addEventListener("click", resetForm);
+
+    searchInput.addEventListener("input", (e) => {
+      renderTable(e.target.value);
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("fullName").value.trim();
+      const age = parseInt(document.getElementById("age").value, 10);
+      const gender = document.getElementById("gender").value;
+      const bloodGroup = document.getElementById("bloodGroup").value;
+      const mobile = mobileInput.value.trim();
+      const email = document.getElementById("email").value.trim();
+      const address = document.getElementById("address").value.trim();
+
+      if (!name) {
+        showToast("Please enter the patient's full name.");
+        document.getElementById("fullName").focus();
+        return;
+      }
+
+      if (isNaN(age) || age < 0 || age > 130) {
+        showToast("Please enter a valid age between 0 and 130.");
+        document.getElementById("age").focus();
+        return;
+      }
+
+      if (!gender) {
+        showToast("Please select a gender.");
+        document.getElementById("gender").focus();
+        return;
+      }
+
+      if (!updateMobileUI()) {
+        showToast("Please enter a valid mobile number before registering.");
+        mobileInput.focus();
+        return;
+      }
+
+      if (!address) {
+        showToast("Please enter the residential address.");
+        document.getElementById("address").focus();
+        return;
+      }
+
+      const newPatient = {
+        id: `PT-${nextId++}`,
+        name,
+        age,
+        gender,
+        bloodGroup,
+        mobile,
+        email,
+        address,
+      };
+
+      patients.unshift(newPatient);
+      renderTable(searchInput.value);
+      resetForm();
+      showToast(`Patient registered successfully (${newPatient.id})`);
+    });
+  </script>
+</body>
+
+</html>
